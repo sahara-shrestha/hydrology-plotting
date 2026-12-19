@@ -13,8 +13,11 @@ dbx = dropbox.Dropbox(
 )
 ####
 try:
-    result = dbx.files_list_folder("")
-    st.success("Dropbox connection successful!")
+    result = dbx.files_list_folder(
+        "/basin_graphs_sahara"
+    )
+
+    st.success("Successfully accessed basin_graphs_sahara!")
 
     for item in result.entries:
         st.write(item.name)

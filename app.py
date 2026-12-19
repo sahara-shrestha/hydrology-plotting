@@ -164,7 +164,7 @@ if st.button("Run"):
         y=meanDaily,
         mode="lines",
         name="Mean Line",
-        line=dict(color="white", width=5)
+        line=dict(color="white", width=3)
     )
     st.plotly_chart(fig, use_container_width=True)
 
@@ -199,7 +199,7 @@ if st.button("Run"):
         y=meanYearly,
         mode="lines",
         name="Mean Line",
-        line=dict(color="white", width=5)
+        line=dict(color="white", width=3)
     )
     st.plotly_chart(fig, use_container_width=True)
 
@@ -230,7 +230,7 @@ if st.button("Run"):
         y=meanRolling10,
         mode="lines",
         name="Mean Line",
-        line=dict(color="white", width=5)
+        line=dict(color="white", width=3)
     )
     st.plotly_chart(fig, use_container_width=True)
     
@@ -261,7 +261,7 @@ if st.button("Run"):
         y=meanRolling50,
         mode="lines",
         name="Mean Line",
-        line=dict(color="white", width=5)
+        line=dict(color="white", width=3)
     )
     st.plotly_chart(fig, use_container_width=True)
 
@@ -293,7 +293,7 @@ if st.button("Run"):
         y=meanMonthly,
         mode="lines",
         name="Mean Line",
-        line=dict(color="white", width=5)
+        line=dict(color="white", width=3)
     )
     st.plotly_chart(fig, use_container_width=True)
 
@@ -324,7 +324,7 @@ if st.button("Run"):
         y=meanQ100_10,
         mode="lines",
         name="Mean Line",
-        line=dict(color="white", width=5)
+        line=dict(color="white", width=3)
     )
     st.plotly_chart(fig, use_container_width=True)
     
@@ -355,7 +355,7 @@ if st.button("Run"):
         y=meanQ100_50,
         mode="lines",
         name="Mean Line",
-        line=dict(color="white", width=5)
+        line=dict(color="white", width=3)
     )
     st.plotly_chart(fig, use_container_width=True)
     

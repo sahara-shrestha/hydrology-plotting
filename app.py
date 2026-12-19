@@ -2,19 +2,32 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-from pathlib import Path
 import numpy as np
-import matplotlib.pyplot as plt
-import os
-import sys
-import nbformat
-import subprocess
-import warnings
-import shutil
-import appFunctions
 from scipy.stats import skew, norm
 
-V4_Basin_CSVs = Path(r"C:\Users\msaha\Dropbox\basin_graphs_sahara\V4 Basin CSVs")
+import dropbox
+
+dbx = dropbox.Dropbox(
+    app_key=st.secrets["dropbox"]["app_key"],
+    oauth2_refresh_token=st.secrets["dropbox"]["refresh_token"]
+)
+####
+try:
+    result = dbx.files_list_folder("")
+    st.success("Dropbox connection successful!")
+
+    for item in result.entries:
+        st.write(item.name)
+
+except Exception as e:
+    st.error(f"Dropbox error: {e}")
+####
+V4_BASIN_PATH = "/basin_graphs_sahara/V4 Basin CSVs"
+
+METADATA_PATH = (
+    "/basin_graphs_sahara/"
+    "Calibration_Basins_Metadata(Sheet1).csv"
+)
 
 # Function Definitions
 def lp3(Q, ppf=0.99):
@@ -28,13 +41,25 @@ def lp3(Q, ppf=0.99):
     Kp = (2/g)*(1 + g*norm.ppf(ppf)/6 - g**2/36)**3 - 2/g
     return np.exp(m + s*Kp)
 
+@st.cache_data
+def get_metadata():
+    _, response = dbx.files_download(METADATA_PATH)
+    return pd.read_csv(
+        BytesIO(response.content),
+        dtype={"GageID": str}
+    )
+
 def getName(gage):
-    metadata = pd.read_csv(r"C:\Users\msaha\Dropbox\basin_graphs_sahara\Calibration_Basins_Metadata(Sheet1).csv",
-                            dtype={"GageID": str})
-    metadataList = list(zip(metadata["GageID"], metadata["STANAME"]))
-    for i in range(0,len(metadataList)):
-        if metadataList[i][0] == gage and pd.notna(metadataList[i][1]):
-            return metadataList[i][1]
+    metadata = get_metadata()
+    match = metadata.loc[
+        (metadata["GageID"] == gage) &
+        (metadata["STANAME"].notna()),
+        "STANAME"
+    ]
+
+    if not match.empty:
+        return match.iloc[0]
+
     return "N/A"
 
 # title
@@ -44,7 +69,22 @@ Program will plot: Daily Runoff, Annual Average Runoff, 10 & 50 Year Rolling Mea
 """
 
 # basins/gages for dropdown
-BasinIDs = [item.name for item in V4_Basin_CSVs.iterdir() if item.is_dir()]
+@st.cache_data
+def get_basin_ids():
+    result = dbx.files_list_folder(V4_BASIN_PATH)
+    entries = result.entries
+
+    while result.has_more:
+        result = dbx.files_list_folder_continue(result.cursor)
+        entries.extend(result.entries)
+
+    return sorted([
+        item.name for item in entries
+        if isinstance(item, dropbox.files.FolderMetadata)
+    ])
+
+BasinIDs = get_basin_ids()
+gage = st.selectbox("Select a gage", BasinIDs)
 gage = st.selectbox("Select a gage", BasinIDs)
 
 # ssp for dropdown
@@ -75,16 +115,29 @@ year = st.number_input(
 if st.button("Run"):
 
     # get relevant data
-    csv = V4_Basin_CSVs / gage / f"{gage}_published_data.csv"
-    # turn column names into list
-    allColumns = pd.read_csv(csv, nrows=0).columns.tolist()
-    # whittle down to ssp columns
+        dropbox_csv_path = (
+        f"{V4_BASIN_PATH}/{gage}/{gage}_published_data.csv"
+    )
+    
+    _, response = dbx.files_download(dropbox_csv_path)
+    
+    csv_data = BytesIO(response.content)
+    
+    allColumns = pd.read_csv(csv_data, nrows=0).columns.tolist()
+    
     selectedColumns = [
         col for col in allColumns
-        if (any(ssp in col for ssp in ssps) and any(gcm in col for gcm in gcms))
+        if any(ssp in col for ssp in ssps)
+        and any(gcm in col for gcm in gcms)
     ]
-    # read just relevant columns (plus time indexing)
-    df = pd.read_csv(csv, usecols=["Date_Time"] + selectedColumns)
+    
+    csv_data.seek(0)
+    
+    df = pd.read_csv(
+        csv_data,
+        usecols=["Date_Time"] + selectedColumns
+            
+    # my own
     df["Date_Time"] = pd.to_datetime(df["Date_Time"], format="%Y%m%d")
     df = df.set_index("Date_Time")
     

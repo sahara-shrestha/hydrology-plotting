@@ -5,7 +5,6 @@ import plotly.express as px
 import numpy as np
 from scipy.stats import skew, norm
 from io import BytesIO
-
 import dropbox
 
 V4_BASIN_PATH = "/basin_graphs_sahara/V4 Basin CSVs"
@@ -20,35 +19,7 @@ dbx = dropbox.Dropbox(
     app_key=st.secrets["dropbox"]["app_key"],
     oauth2_refresh_token=st.secrets["dropbox"]["refresh_token"]
 )
-####
-try:
-    result = dbx.files_list_folder(V4_BASIN_PATH)
 
-    BasinIDs = [
-        item.name
-        for item in result.entries
-        if isinstance(item, dropbox.files.FolderMetadata)
-    ]
-
-    while result.has_more:
-        result = dbx.files_list_folder_continue(result.cursor)
-
-        BasinIDs.extend([
-            item.name
-            for item in result.entries
-            if isinstance(item, dropbox.files.FolderMetadata)
-        ])
-
-    BasinIDs.sort()
-
-    st.success(f"Found {len(BasinIDs)} basin folders!")
-
-    st.write("First 10 GageIDs:")
-    st.write(BasinIDs[:10])
-
-except Exception as e:
-    st.error(f"Dropbox error: {e}")
-####
 # Function Definitions
 def lp3(Q, ppf=0.99):
     # estimate flood with nonexceedance probability `ppf`

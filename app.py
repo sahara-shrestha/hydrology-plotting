@@ -104,7 +104,6 @@ def get_basin_ids():
 
 BasinIDs = get_basin_ids()
 gage = st.selectbox("Select a gage", BasinIDs)
-gage = st.selectbox("Select a gage", BasinIDs)
 
 # ssp for dropdown
 sspList = ["ssp245", "ssp585", "ssp370"]

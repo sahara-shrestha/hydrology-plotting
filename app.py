@@ -4,7 +4,6 @@ import pandas as pd
 import plotly.express as px
 from pathlib import Path
 import numpy as np
-import matplotlib.pyplot as plt
 import os
 import sys
 import nbformat

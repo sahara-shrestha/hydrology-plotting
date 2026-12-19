@@ -7,6 +7,14 @@ from scipy.stats import skew, norm
 
 import dropbox
 
+V4_BASIN_PATH = "/basin_graphs_sahara/V4 Basin CSVs"
+
+METADATA_PATH = (
+    "/basin_graphs_sahara/"
+    "Calibration_Basins_Metadata(Sheet1).csv"
+)
+
+
 dbx = dropbox.Dropbox(
     app_key=st.secrets["dropbox"]["app_key"],
     oauth2_refresh_token=st.secrets["dropbox"]["refresh_token"]
@@ -40,13 +48,6 @@ try:
 except Exception as e:
     st.error(f"Dropbox error: {e}")
 ####
-V4_BASIN_PATH = "/basin_graphs_sahara/V4 Basin CSVs"
-
-METADATA_PATH = (
-    "/basin_graphs_sahara/"
-    "Calibration_Basins_Metadata(Sheet1).csv"
-)
-
 # Function Definitions
 def lp3(Q, ppf=0.99):
     # estimate flood with nonexceedance probability `ppf`

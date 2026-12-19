@@ -136,6 +136,7 @@ if st.button("Run"):
     df = pd.read_csv(
         csv_data,
         usecols=["Date_Time"] + selectedColumns
+    )
             
     # my own
     df["Date_Time"] = pd.to_datetime(df["Date_Time"], format="%Y%m%d")

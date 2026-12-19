@@ -13,14 +13,29 @@ dbx = dropbox.Dropbox(
 )
 ####
 try:
-    result = dbx.files_list_folder(
-        "/basin_graphs_sahara"
-    )
+    result = dbx.files_list_folder(V4_BASIN_PATH)
 
-    st.success("Successfully accessed basin_graphs_sahara!")
+    BasinIDs = [
+        item.name
+        for item in result.entries
+        if isinstance(item, dropbox.files.FolderMetadata)
+    ]
 
-    for item in result.entries:
-        st.write(item.name)
+    while result.has_more:
+        result = dbx.files_list_folder_continue(result.cursor)
+
+        BasinIDs.extend([
+            item.name
+            for item in result.entries
+            if isinstance(item, dropbox.files.FolderMetadata)
+        ])
+
+    BasinIDs.sort()
+
+    st.success(f"Found {len(BasinIDs)} basin folders!")
+
+    st.write("First 10 GageIDs:")
+    st.write(BasinIDs[:10])
 
 except Exception as e:
     st.error(f"Dropbox error: {e}")
